@@ -17,5 +17,9 @@
 
 package dukpt
 
-// Version Number
-const Version = "v1.2.3"
+// Version is the version of dukpt. Release builds set it from the git tag with
+//
+//	-ldflags "-X github.com/moov-io/dukpt.Version=vX.Y.Z"
+//
+// The value is "dev" for builds that do not set it.
+var Version = "dev"

@@ -531,7 +531,7 @@ This project uses [Go Modules](https://go.dev/blog/using-go-modules) and Go v1.2
 
 ### Releasing
 
-To make a release of dukpt simply open a pull request with `version.go` updated with the next version number. You'll also need to push the tag (i.e. `git push origin v1.0.0`) to origin in order for CI to make the release.
+To make a release of dukpt push a tag (i.e. `git push origin v1.0.0`) to origin. The build sets the version from the git tag, so you do not edit `version.go`.
 
 ### Testing
 
