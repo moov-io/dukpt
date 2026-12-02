@@ -18,4 +18,4 @@
 package dukpt
 
 // Version Number
-const Version = "v1.2.1"
+const Version = "v1.2.3"
