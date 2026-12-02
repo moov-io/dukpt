@@ -1,5 +1,7 @@
 PLATFORM=$(shell uname -s | tr '[:upper:]' '[:lower:]')
-VERSION := $(shell grep -Eo '(v[0-9]+[\.][0-9]+[\.][0-9]+(-[a-zA-Z0-9]*)?)' version.go)
+ifndef VERSION
+	VERSION := $(shell git describe --tags --abbrev=0 2>/dev/null || echo dev)
+endif
 
 .PHONY: check
 check:
@@ -13,9 +15,9 @@ endif
 
 dist: clean
 ifeq ($(OS),Windows_NT)
-	CGO_ENABLED=1 GOOS=windows go build -o bin/dukptcli.exe github.com/moov-io/dukpt/cmd/dukptcli
+	CGO_ENABLED=1 GOOS=windows go build -ldflags "-X github.com/moov-io/dukpt.Version=$(VERSION)" -o bin/dukptcli.exe github.com/moov-io/dukpt/cmd/dukptcli
 else
-	CGO_ENABLED=1 GOOS=$(PLATFORM) go build -o bin/dukptcli-$(PLATFORM)-amd64 github.com/moov-io/dukpt/cmd/dukptcli
+	CGO_ENABLED=1 GOOS=$(PLATFORM) go build -ldflags "-X github.com/moov-io/dukpt.Version=$(VERSION)" -o bin/dukptcli-$(PLATFORM)-amd64 github.com/moov-io/dukpt/cmd/dukptcli
 endif
 
 .PHONY: clean
