@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -112,4 +113,36 @@ func TestRouting_machine_mgmt(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, response3.Machine)
 	require.Equal(t, "6ac292faa1315b4d858ab3a3d7d5933a", response3.Machine.InitialKey)
+}
+
+func TestRouting_savedCORSOriginIsReadBack(t *testing.T) {
+	allowTestCORS(t)
+
+	t.Run("allowed origin", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/machines", nil)
+		req.Header.Set("Origin", "https://moov.io")
+		ctx := saveCORSHeadersIntoContext()(context.Background(), req)
+
+		w := httptest.NewRecorder()
+		respondWithSavedCORSHeaders()(ctx, w)
+
+		require.Equal(t, "https://moov.io", w.Header().Get("Access-Control-Allow-Origin"))
+	})
+
+	t.Run("empty origin", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/machines", nil)
+		ctx := saveCORSHeadersIntoContext()(context.Background(), req)
+
+		w := httptest.NewRecorder()
+		respondWithSavedCORSHeaders()(ctx, w)
+
+		require.Empty(t, w.Header().Get("Access-Control-Allow-Origin"))
+	})
+
+	t.Run("nothing saved", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		respondWithSavedCORSHeaders()(context.Background(), w)
+
+		require.Empty(t, w.Header().Get("Access-Control-Allow-Origin"))
+	})
 }
