@@ -40,11 +40,13 @@ func FuzzHexDecode(f *testing.F) {
 
 func FuzzGenerateNextKsn(f *testing.F) {
 	f.Add(HexDecode("123456789012345600000001"))
+	f.Add(HexDecode("1234567890123456ffff0000"))
 	f.Add(HexDecode("FFFF9876543210E00001"))
 	f.Add(HexDecode("FFFF9876543210E00002"))
 	f.Add(HexDecode("FFFF9876543210FFFFFF"))
 	f.Add([]byte{})
 	f.Add([]byte{0x01, 0x02})
+	f.Add([]byte{0x00, 0x00, 0x00})
 
 	f.Fuzz(func(t *testing.T, ksn []byte) {
 		original := bytes.Clone(ksn)
