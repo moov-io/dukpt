@@ -40,7 +40,10 @@ func DerivationOfInitialKey(bdk, ksn []byte) ([]byte, error) {
 	ksnBytes := serializeKeySerialNumber(ksn)
 	removeTransactionCounter(ksnBytes)
 
-	leftCipher, _ := encryption.NewTripleDesECB(bdk)
+	leftCipher, err := encryption.NewTripleDesECB(bdk)
+	if err != nil {
+		return nil, fmt.Errorf("creating bdk cipher: %w", err)
+	}
 	leftHalf, err := leftCipher.Encrypt(ksnBytes[:keyLen/2])
 	if err != nil {
 		return nil, err
@@ -52,7 +55,10 @@ func DerivationOfInitialKey(bdk, ksn []byte) ([]byte, error) {
 	copy(bdkVariant, bdk)
 	serializeKeyWithHexadecimal(bdkVariant)
 
-	rightCipher, _ := encryption.NewTripleDesECB(bdkVariant)
+	rightCipher, err := encryption.NewTripleDesECB(bdkVariant)
+	if err != nil {
+		return nil, fmt.Errorf("creating bdkVariant cipher: %w", err)
+	}
 	rightHalf, err := rightCipher.Encrypt(ksnBytes[:keyLen/2])
 	if err != nil {
 		return nil, err
@@ -261,7 +267,10 @@ func GenerateMac(currentKey []byte, plainText, action string) ([]byte, error) {
 
 	var err error
 	initialVector := make([]byte, desBlockLen)
-	leftCipher, _ := encryption.NewDesECB(leftKey)
+	leftCipher, err := encryption.NewDesECB(leftKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating leftKey cipher: %w", err)
+	}
 	for partNum := 0; partNum < repeatCnt; partNum++ {
 		macPart := serializePlaintext[partNum*desBlockLen : (partNum+1)*desBlockLen]
 		for in := range initialVector {
@@ -274,7 +283,10 @@ func GenerateMac(currentKey []byte, plainText, action string) ([]byte, error) {
 	}
 
 	var ciphertext []byte
-	rightCipher, _ := encryption.NewDesECB(rightKey)
+	rightCipher, err := encryption.NewDesECB(rightKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating rightKey cipher: %w", err)
+	}
 	// Decrypt the result from step (e) with the right half of the MAC Encryption Key
 	ciphertext, err = rightCipher.Decrypt(initialVector)
 	if err != nil {
@@ -330,7 +342,10 @@ func EncryptData(currentKey, iv []byte, plainText, action string) ([]byte, error
 		dataKey[11] ^= 0xFF
 	}
 
-	keyCipher, _ := encryption.NewTripleDesECB(dataKey)
+	keyCipher, err := encryption.NewTripleDesECB(dataKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating dataKey cipher: %w", err)
+	}
 	leftKey, err := keyCipher.Encrypt(dataKey[:desBlockLen])
 	if err != nil {
 		return nil, err
@@ -347,7 +362,10 @@ func EncryptData(currentKey, iv []byte, plainText, action string) ([]byte, error
 	newKey = append(newKey, leftKey...)
 	newKey = append(newKey, rightKey...)
 	defer wipe(newKey)
-	dataCipher, _ := encryption.NewTripleDesECB(newKey)
+	dataCipher, err := encryption.NewTripleDesECB(newKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating newKey cipher: %w", err)
+	}
 
 	repeatCnt := len(plainText) / desBlockLen
 	if len(plainText)%desBlockLen > 0 {
@@ -412,7 +430,10 @@ func DecryptData(currentKey, ciphertext, iv []byte, action string) (string, erro
 		dataKey[11] ^= 0xFF
 	}
 
-	keyCipher, _ := encryption.NewTripleDesECB(dataKey)
+	keyCipher, err := encryption.NewTripleDesECB(dataKey)
+	if err != nil {
+		return "", fmt.Errorf("creating dataKey cipher: %w", err)
+	}
 	leftKey, err := keyCipher.Encrypt(dataKey[:desBlockLen])
 	if err != nil {
 		return "", err
@@ -429,7 +450,10 @@ func DecryptData(currentKey, ciphertext, iv []byte, action string) (string, erro
 	newKey = append(newKey, leftKey...)
 	newKey = append(newKey, rightKey...)
 	defer wipe(newKey)
-	dataCipher, _ := encryption.NewTripleDesECB(newKey)
+	dataCipher, err := encryption.NewTripleDesECB(newKey)
+	if err != nil {
+		return "", fmt.Errorf("creating newKey cipher: %w", err)
+	}
 
 	repeatCnt := len(ciphertext) / desBlockLen
 	if len(ciphertext)%desBlockLen > 0 {

@@ -97,7 +97,10 @@ func makeNonReversibleKey(ksnBytes, keyBytes []byte) ([]byte, error) {
 	}
 
 	// 2) Crypto Register-2 DEA-encrypted using, as the key, the left half of the Key Register goes to Crypto Register-2
-	cipher1, _ := encryption.NewDesECB(leftKey)
+	cipher1, err := encryption.NewDesECB(leftKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating leftKey cipher: %w", err)
+	}
 	encrypted, err := cipher1.Encrypt(cryptoReg2)
 	wipe(cryptoReg2)
 	if err != nil {
@@ -124,7 +127,10 @@ func makeNonReversibleKey(ksnBytes, keyBytes []byte) ([]byte, error) {
 	}
 
 	// 6) Crypto Register-1 DEA-encrypted using, as the key, the left half of the Key Register goes to Crypto Register-1
-	cipher2, _ := encryption.NewDesECB(leftKey)
+	cipher2, err := encryption.NewDesECB(leftKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating leftKey cipher: %w", err)
+	}
 	encrypted, err = cipher2.Encrypt(cryptoReg1)
 	wipe(cryptoReg1)
 	if err != nil {
@@ -158,7 +164,10 @@ func encryptPinblock(currentKey, pinblock []byte) ([]byte, error) {
 	pinKey[7] ^= 0xFF
 	pinKey[15] ^= 0xFF
 
-	cipher, _ := encryption.NewTripleDesECB(pinKey)
+	cipher, err := encryption.NewTripleDesECB(pinKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating pinKey cipher: %w", err)
+	}
 
 	return cipher.Encrypt(pinblock)
 }
@@ -176,7 +185,10 @@ func decryptPinblock(currentKey, ciphertext []byte) ([]byte, error) {
 	pinKey[7] ^= 0xFF
 	pinKey[15] ^= 0xFF
 
-	cipher, _ := encryption.NewTripleDesECB(pinKey)
+	cipher, err := encryption.NewTripleDesECB(pinKey)
+	if err != nil {
+		return nil, fmt.Errorf("creating pinKey cipher: %w", err)
+	}
 
 	return cipher.Decrypt(ciphertext)
 }

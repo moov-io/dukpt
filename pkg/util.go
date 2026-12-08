@@ -98,6 +98,10 @@ func GenerateNextAesKsn(ksn []byte) ([]byte, error) {
 		tc += lsbSetBit
 	}
 
+	if tc > tcMax {
+		return nil, errors.New("transaction already counter exhausted")
+	}
+
 	tcMsb := make([]byte, 4)
 	binary.BigEndian.PutUint32(tcMsb, tc)
 
@@ -112,7 +116,7 @@ func GenerateNextAesKsn(ksn []byte) ([]byte, error) {
 func GetDesTcFromKsn(ksn []byte) uint32 {
 	var tc uint32
 
-	if len(ksn) > 3 {
+	if len(ksn) >= 3 {
 		length := len(ksn)
 		tc = uint32(ksn[length-1]) | uint32(ksn[length-2])<<8 | (uint32(ksn[length-3])&0x1f)<<16
 	}
