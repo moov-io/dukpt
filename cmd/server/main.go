@@ -101,7 +101,11 @@ func main() {
 	}
 
 	// Admin server (metrics and debugging)
-	adminServer, _ := admin.New(admin.Opts{Addr: *adminAddr})
+	adminServer, err := admin.New(admin.Opts{Addr: *adminAddr})
+	if err != nil {
+		logger.LogError(fmt.Errorf("problem starting admin http: %v", err))
+		os.Exit(1)
+	}
 	adminServer.AddVersionHandler(dukpt.Version) // Setup 'GET /version'
 	go func() {
 		logger.Logf("admin listening on %s", adminServer.BindAddr())
