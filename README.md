@@ -253,7 +253,7 @@ USAGE
    dukptcli [-v] [-algorithm] [-ik] [-tk] [-ep] [-dp] [-gm] [-en] [-de]
 
 EXAMPLES
-  dukptcli -v          Print the version of dukptcli (Example: v1.2.0)
+  dukptcli -v          Print the version of dukptcli (Example: v1.2.5)
   dukptcli -algorithm  Data encryption algorithm (options: des, aes)
   dukptcli -ik         Derive initial key from base derivative key and key serial number
   dukptcli -tk         Derive transaction key (current transaction key) from initial key and key serial number
@@ -275,7 +275,7 @@ FLAGS
   -de.data string
     	encrypted text transformed from plaintext using an encryption algorithm
   -de.iv string
-    	initial vector (not formatted string)
+    	initial vector (hex; defaults to zeros if empty)
   -de.ksn string
     	key serial number
   -de.tk string
@@ -299,7 +299,7 @@ FLAGS
   -en.data string
     	not formatted request data
   -en.iv string
-    	initial vector (not formatted string)
+    	initial vector (hex; defaults to zeros if empty)
   -en.ksn string
     	key serial number
   -en.tk string
@@ -435,7 +435,7 @@ Run the server from a clone of this repository:
 
 ```
 $ go run ./cmd/server
-ts=... msg="Starting dukpt server version v1.2.0" level=info
+ts=... msg="Starting dukpt server version v1.2.5" level=info
 ts=... msg="startup binding to :8095 for HTTP server" level=info
 ts=... msg="admin listening on [::]:9105" level=info
 ```

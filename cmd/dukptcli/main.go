@@ -49,14 +49,14 @@ var (
 	flagEncrypt       = flag.Bool("en", false, "encrypt data using dukpt transaction key")
 	flagEncryptTK     = flag.String("en.tk", "", "current transaction key")
 	flagEncryptKSN    = flag.String("en.ksn", "", "key serial number")
-	flagEncryptIV     = flag.String("en.iv", "", "initial vector (not formatted string)")
+	flagEncryptIV     = flag.String("en.iv", "", "initial vector (hex; defaults to zeros if empty)")
 	flagEncryptData   = flag.String("en.data", "", "not formatted request data")
 	flagEncryptAction = flag.String("en.action", "request", "request or response action")
 
 	flagDecrypt       = flag.Bool("de", false, "decrypt data using dukpt transaction key")
 	flagDecryptTK     = flag.String("de.tk", "", "current transaction key")
 	flagDecryptKSN    = flag.String("de.ksn", "", "key serial number")
-	flagDecryptIV     = flag.String("de.iv", "", "initial vector (not formatted string)")
+	flagDecryptIV     = flag.String("de.iv", "", "initial vector (hex; defaults to zeros if empty)")
 	flagDecryptData   = flag.String("de.data", "", "encrypted text transformed from plaintext using an encryption algorithm")
 	flagDecryptAction = flag.String("de.action", "request", "request or response action")
 )
@@ -236,10 +236,6 @@ func main() {
 			fmt.Printf("please select current transaction key with en.tk flag\n")
 			os.Exit(1)
 		}
-		if *flagEncryptIV == "" {
-			fmt.Printf("please select initial vector with en.iv flag\n")
-			os.Exit(1)
-		}
 		if *flagEncryptData == "" {
 			fmt.Printf("please select request data with en.data flag\n")
 			os.Exit(1)
@@ -266,10 +262,6 @@ func main() {
 	if *flagDecrypt {
 		if *flagDecryptTK == "" {
 			fmt.Printf("please select current transaction key with de.tk flag\n")
-			os.Exit(1)
-		}
-		if *flagDecryptIV == "" {
-			fmt.Printf("please select initial vector with de.iv flag\n")
 			os.Exit(1)
 		}
 		if *flagDecryptData == "" {

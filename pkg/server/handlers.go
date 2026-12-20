@@ -64,7 +64,7 @@ type findMachineRequest struct {
 }
 
 type findMachineResponse struct {
-	Machine *Machine `json:"machine"`
+	Machine *Machine `json:"machine,omitempty"`
 	Err     error    `json:"error"`
 }
 

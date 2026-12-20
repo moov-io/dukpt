@@ -185,17 +185,41 @@ func marshalStructWithError(in interface{}, w http.ResponseWriter) error {
 	out := make(map[string]interface{}, v.NumField())
 
 	for i := 0; i < v.NumField(); i++ {
-		name := v.Type().Field(i).Name
+		field := v.Type().Field(i)
+		name := field.Name
 		value := v.Field(i).Interface()
 
 		if err, ok := value.(error); ok {
 			out["error"] = err.Error()
+		} else if hasOmitEmpty(field) && isEmptyJSONValue(v.Field(i)) {
+			continue
 		} else {
 			out[name] = value
 		}
 	}
 
 	return json.NewEncoder(w).Encode(out)
+}
+
+// hasOmitEmpty reports whether the json tag of a struct field has the omitempty
+// option.
+func hasOmitEmpty(field reflect.StructField) bool {
+	_, opts, _ := strings.Cut(field.Tag.Get("json"), ",")
+	for _, opt := range strings.Split(opts, ",") {
+		if opt == "omitempty" {
+			return true
+		}
+	}
+	return false
+}
+
+// isEmptyJSONValue reports whether a pointer or interface value is nil. Only
+// pointer fields use the omitempty option in the response types.
+func isEmptyJSONValue(f reflect.Value) bool {
+	if kind := f.Kind(); kind == reflect.Interface || kind == reflect.Pointer {
+		return f.IsNil()
+	}
+	return false
 }
 
 // encodeResponse is the common method to encode all response types to the

@@ -143,3 +143,31 @@ func TestHandlers_InvalidJSON(t *testing.T) {
 	require.Equal(t, http.StatusBadRequest, w.Code, w.Body.String())
 	require.Contains(t, w.Body.String(), "could not parse json request")
 }
+
+// GET /machine/{ik} for an unknown Initial Key returns 404 with only the error
+// field, as the README shows.
+func TestHandlers_FindMachineNotFound(t *testing.T) {
+	router := mockHttpHandler()
+
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest("GET", "/machine/00112233445566778899aabbccddeeff", nil))
+	require.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
+	require.JSONEq(t, `{"error":"not found"}`, w.Body.String())
+
+	// A cross-origin request still gets the CORS headers on the 404.
+	req := httptest.NewRequest("GET", "/machine/00112233445566778899aabbccddeeff", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	require.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
+	require.JSONEq(t, `{"error":"not found"}`, w.Body.String())
+	require.Equal(t, "http://localhost:3000", w.Header().Get("Access-Control-Allow-Origin"))
+
+	ik := createTestMachine(t, router, mockBaseDesKey())
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, httptest.NewRequest("GET", "/machine/"+ik, nil))
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+	out := map[string]any{}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &out))
+	require.Contains(t, out, "machine")
+}
