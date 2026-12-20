@@ -64,7 +64,7 @@ type findMachineRequest struct {
 }
 
 type findMachineResponse struct {
-	Machine *Machine `json:"machine"`
+	Machine *Machine `json:"machine,omitempty"`
 	Err     error    `json:"error"`
 }
 
@@ -87,8 +87,8 @@ func findMachineEndpoint(s Service) endpoint.Endpoint {
 		resp := findMachineResponse{}
 		m, err := s.GetMachine(req.ik)
 		if err != nil {
-			// Return the error so the error encoder writes {"error":"not found"}.
-			return resp, err
+			resp.Err = err
+			return resp, nil
 		}
 
 		resp.Machine = m

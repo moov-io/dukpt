@@ -185,17 +185,52 @@ func marshalStructWithError(in interface{}, w http.ResponseWriter) error {
 	out := make(map[string]interface{}, v.NumField())
 
 	for i := 0; i < v.NumField(); i++ {
-		name := v.Type().Field(i).Name
+		field := v.Type().Field(i)
+		name := field.Name
 		value := v.Field(i).Interface()
 
 		if err, ok := value.(error); ok {
 			out["error"] = err.Error()
+		} else if hasOmitEmpty(field) && isEmptyJSONValue(v.Field(i)) {
+			continue
 		} else {
 			out[name] = value
 		}
 	}
 
 	return json.NewEncoder(w).Encode(out)
+}
+
+// hasOmitEmpty reports whether the json tag of a struct field has the omitempty
+// option.
+func hasOmitEmpty(field reflect.StructField) bool {
+	_, opts, _ := strings.Cut(field.Tag.Get("json"), ",")
+	for _, opt := range strings.Split(opts, ",") {
+		if opt == "omitempty" {
+			return true
+		}
+	}
+	return false
+}
+
+// isEmptyJSONValue reports whether a value is empty as encoding/json defines it
+// for the omitempty option.
+func isEmptyJSONValue(f reflect.Value) bool {
+	switch f.Kind() {
+	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
+		return f.Len() == 0
+	case reflect.Bool:
+		return !f.Bool()
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return f.Int() == 0
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return f.Uint() == 0
+	case reflect.Float32, reflect.Float64:
+		return f.Float() == 0
+	case reflect.Interface, reflect.Pointer:
+		return f.IsNil()
+	}
+	return false
 }
 
 // encodeResponse is the common method to encode all response types to the
