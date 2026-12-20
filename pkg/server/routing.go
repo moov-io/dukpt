@@ -213,21 +213,10 @@ func hasOmitEmpty(field reflect.StructField) bool {
 	return false
 }
 
-// isEmptyJSONValue reports whether a value is empty as encoding/json defines it
-// for the omitempty option.
+// isEmptyJSONValue reports whether a pointer or interface value is nil. Only
+// pointer fields use the omitempty option in the response types.
 func isEmptyJSONValue(f reflect.Value) bool {
-	switch f.Kind() {
-	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
-		return f.Len() == 0
-	case reflect.Bool:
-		return !f.Bool()
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return f.Int() == 0
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		return f.Uint() == 0
-	case reflect.Float32, reflect.Float64:
-		return f.Float() == 0
-	case reflect.Interface, reflect.Pointer:
+	if kind := f.Kind(); kind == reflect.Interface || kind == reflect.Pointer {
 		return f.IsNil()
 	}
 	return false
