@@ -87,8 +87,8 @@ func findMachineEndpoint(s Service) endpoint.Endpoint {
 		resp := findMachineResponse{}
 		m, err := s.GetMachine(req.ik)
 		if err != nil {
-			resp.Err = err
-			return resp, nil
+			// Return the error so the error encoder writes {"error":"not found"}.
+			return resp, err
 		}
 
 		resp.Machine = m
