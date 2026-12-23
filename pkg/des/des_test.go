@@ -134,3 +134,30 @@ func TestDeriveCurrentTransactionKey(t *testing.T) {
 		})
 	}
 }
+
+// ISO-4 is an AES PIN block format. The DES EncryptPin and DecryptPin must
+// reject it with an error that names the AES functions, and must still
+// support the other formats.
+func TestPinISO4Rejected(t *testing.T) {
+	key := pkg.HexDecode("6AC292FAA1315B4D858AB3A3D7D5933A")
+
+	for _, format := range []string{"ISO-4", "iso-4", "Iso-4"} {
+		t.Run(format, func(t *testing.T) {
+			enc, err := EncryptPin(key, "1234", "43219876543210987", format)
+			require.Error(t, err)
+			require.Nil(t, enc)
+			require.Contains(t, err.Error(), "aes.EncryptPin")
+
+			pin, err := DecryptPin(key, pkg.HexDecode("1B9C1845EB993A7A"), "43219876543210987", format)
+			require.Error(t, err)
+			require.Empty(t, pin)
+			require.Contains(t, err.Error(), "aes.DecryptPin")
+		})
+	}
+
+	enc, err := EncryptPin(key, "1234", "43219876543210987", "ISO-0")
+	require.NoError(t, err)
+	pin, err := DecryptPin(key, enc, "43219876543210987", "ISO-0")
+	require.NoError(t, err)
+	require.Equal(t, "1234", pin)
+}
