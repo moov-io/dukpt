@@ -283,7 +283,7 @@ FLAGS
   -dp
     	decrypt pin block using dukpt transaction key
   -dp.format string
-    	pin block format (ISO-0, ISO-1, ISO-2, ISO-3, ISO-4, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)
+    	pin block format for des (ISO-0, ISO-1, ISO-2, ISO-3, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)
   -dp.ksn string
     	key serial number
   -dp.pan string
@@ -307,7 +307,7 @@ FLAGS
   -ep
     	encrypt pin block using dukpt transaction key
   -ep.format string
-    	pin block format (ISO-0, ISO-1, ISO-2, ISO-3, ISO-4, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)
+    	pin block format for des (ISO-0, ISO-1, ISO-2, ISO-3, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)
   -ep.ksn string
     	key serial number
   -ep.pan string

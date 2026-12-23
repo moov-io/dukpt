@@ -6,6 +6,7 @@ ANS X9.24-1:2009 (Retail Financial Services Symmetric Key Management)
 
 import (
 	"crypto/cipher"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -139,6 +140,15 @@ func DeriveCurrentTransactionKey(ik, ksn []byte) ([]byte, error) {
 	return transactionKey, nil
 }
 
+// checkFormat rejects ISO-4. ISO-4 is an AES PIN block format, and the DES
+// PIN key is a TDES key. Use aes.EncryptPin and aes.DecryptPin for ISO-4.
+func checkFormat(format string) error {
+	if strings.EqualFold(format, "ISO-4") {
+		return errors.New("ISO-4 is an AES PIN block format: use aes.EncryptPin and aes.DecryptPin")
+	}
+	return nil
+}
+
 // Encrypt PIN block using DUKPT transaction key
 //
 // NOTE:
@@ -150,7 +160,7 @@ func DeriveCurrentTransactionKey(ik, ksn []byte) ([]byte, error) {
 //   - pin is not formatted pin string
 //   - pan is not formatted pan string
 //   - format is pinblock format
-//     ("ISO-0", "ISO-1", "ISO-2", "ISO-3", "ISO-4", "ANSI", "ECI1", "ECI2", "ECI3", "ECI4", "VISA1", "VISA2", "VISA3", "VISA4")
+//     ("ISO-0", "ISO-1", "ISO-2", "ISO-3", "ANSI", "ECI1", "ECI2", "ECI3", "ECI4", "VISA1", "VISA2", "VISA3", "VISA4")
 //
 // Return Params:
 //   - result is cipher text
@@ -162,6 +172,10 @@ func DeriveCurrentTransactionKey(ik, ksn []byte) ([]byte, error) {
 // a hex string, so copies of the PIN remain in memory until the garbage
 // collector reuses it.
 func EncryptPin(currentKey []byte, pin, pan string, format string) ([]byte, error) {
+	if err := checkFormat(format); err != nil {
+		return nil, err
+	}
+
 	formatter, err := formats.NewFormatter(strings.ToUpper(format))
 	if err != nil {
 		return nil, err
@@ -188,7 +202,7 @@ func EncryptPin(currentKey []byte, pin, pan string, format string) ([]byte, erro
 //   - cipher text is encrypted text transformed from plaintext using an encryption algorithm
 //   - pan is not formatted pan string
 //   - format is pinblock format
-//     ("ISO-0", "ISO-1", "ISO-2", "ISO-3", "ISO-4", "ANSI", "ECI1", "ECI2", "ECI3", "ECI4", "VISA1", "VISA2", "VISA3", "VISA4")
+//     ("ISO-0", "ISO-1", "ISO-2", "ISO-3", "ANSI", "ECI1", "ECI2", "ECI3", "ECI4", "VISA1", "VISA2", "VISA3", "VISA4")
 //
 // Return Params:
 //   - result is pin string (plain text)
@@ -199,6 +213,10 @@ func EncryptPin(currentKey []byte, pin, pan string, format string) ([]byte, erro
 // PIN block is decoded through a hex string and the PIN is returned as a
 // string, neither of which can be cleared.
 func DecryptPin(currentKey, ciphertext []byte, pan string, format string) (string, error) {
+	if err := checkFormat(format); err != nil {
+		return "", err
+	}
+
 	formatter, err := formats.NewFormatter(strings.ToUpper(format))
 	if err != nil {
 		return "", err

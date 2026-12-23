@@ -30,14 +30,14 @@ var (
 	flagEncryptPinKSN    = flag.String("ep.ksn", "", "key serial number")
 	flagEncryptPinPin    = flag.String("ep.pin", "", "not formatted pin string")
 	flagEncryptPinPan    = flag.String("ep.pan", "", "not formatted pan string")
-	flagEncryptPinFormat = flag.String("ep.format", "", "pin block format (ISO-0, ISO-1, ISO-2, ISO-3, ISO-4, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)")
+	flagEncryptPinFormat = flag.String("ep.format", "", "pin block format for des (ISO-0, ISO-1, ISO-2, ISO-3, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)")
 
 	flagDecryptPin       = flag.Bool("dp", false, "decrypt pin block using dukpt transaction key")
 	flagDecryptPinTK     = flag.String("dp.tk", "", "current transaction key")
 	flagDecryptPinKSN    = flag.String("dp.ksn", "", "key serial number")
 	flagDecryptPinPin    = flag.String("dp.pin", "", "encrypted text transformed from plaintext using an encryption algorithm")
 	flagDecryptPinPan    = flag.String("dp.pan", "", "not formatted pan string")
-	flagDecryptPinFormat = flag.String("dp.format", "", "pin block format (ISO-0, ISO-1, ISO-2, ISO-3, ISO-4, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)")
+	flagDecryptPinFormat = flag.String("dp.format", "", "pin block format for des (ISO-0, ISO-1, ISO-2, ISO-3, ANSI, ECI1, ECI2, ECI3, ECI4, VISA1, VISA2, VISA3, VISA4)")
 
 	flagGenerateMac       = flag.Bool("gm", false, "generate mac using dukpt transaction key")
 	flagGenerateMacTK     = flag.String("gm.tk", "", "current transaction key")
