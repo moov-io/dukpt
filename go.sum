@@ -34,6 +34,8 @@ github.com/moov-io/pinblock v0.3.0 h1:ivMO158G9GH+NZ9OwTMj/U/M8NCUTua5TNlAdNiazn
 github.com/moov-io/pinblock v0.3.0/go.mod h1:MsTPk0mBQjst/4KtNg5MgO+E0SPww69N6GhbwD57uGs=
 github.com/moov-io/pinblock v0.3.1 h1:FOqF+oc8rAa7wvvJs361mKOJiLoq2GW+jABp28Epdu8=
 github.com/moov-io/pinblock v0.3.1/go.mod h1:MsTPk0mBQjst/4KtNg5MgO+E0SPww69N6GhbwD57uGs=
+github.com/moov-io/pinblock v0.3.2 h1:mGu5Cf98eQMtsw/cndjNJxPmCHtJ6NbQE5PCsTv0ewI=
+github.com/moov-io/pinblock v0.3.2/go.mod h1:MsTPk0mBQjst/4KtNg5MgO+E0SPww69N6GhbwD57uGs=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/pandatix/go-abnf v0.5.5 h1:EXex5KkRQx4Dm6GnpAcQnIMBs9KiK0uf8p/wq+4t9PM=
